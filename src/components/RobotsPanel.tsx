@@ -16,12 +16,15 @@ interface RobotsPanelProps {
 }
 
 const STATUS_STYLE: Record<RobotStatus, string> = {
-  AVAILABLE: 'text-emerald-700',
-  ASSIGNED: 'text-blue-700',
-  WAITING_FOR_CHARGING: 'text-amber-700',
-  CHARGING: 'text-sky-700',
-  UNAVAILABLE: 'text-slate-500',
+  AVAILABLE: 'text-emerald-700 dark:text-emerald-400',
+  ASSIGNED: 'text-blue-700 dark:text-blue-400',
+  WAITING_FOR_CHARGING: 'text-amber-700 dark:text-amber-400',
+  CHARGING: 'text-sky-700 dark:text-sky-400',
+  UNAVAILABLE: 'text-slate-500 dark:text-slate-400',
 };
+
+const FIELD_CLASS =
+  'w-full h-9 px-2.5 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600';
 
 export const RobotsPanel: React.FC<RobotsPanelProps> = ({
   snapshot,
@@ -31,7 +34,6 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
   const [filterAvailable, setFilterAvailable] = useState(false);
   const [batteryDrafts, setBatteryDrafts] = useState<Record<string, string>>({});
 
-  // Register robot form
   const [robotId, setRobotId] = useState('RB05');
   const [robotType, setRobotType] = useState<RobotType>('CARRIER');
   const [locationId, setLocationId] = useState(
@@ -71,24 +73,24 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* Fleet Table */}
-        <div className="xl:col-span-2 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="xl:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="p-4 sm:px-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Robot Fleet ({visibleRobots.length})
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Picker (&le;15 kg, 0.20/m) · Carrier (15–30 kg, 0.25/m) · Heavy-duty (&le;60 kg, 0.35/m)
               </p>
             </div>
-            <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-md">
+            <div className="flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-lg">
               <button
                 type="button"
                 onClick={() => setFilterAvailable(false)}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   !filterAvailable
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 All Fleet
@@ -96,10 +98,10 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterAvailable(true)}
-                className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   filterAvailable
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 Available Only
@@ -110,7 +112,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-medium text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 px-4">Robot</th>
                   <th className="py-2.5 px-4">Location</th>
                   <th className="py-2.5 px-4 text-right">Capacity</th>
@@ -119,12 +121,12 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                   <th className="py-2.5 px-4 text-right">Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
                 {visibleRobots.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-8 text-center text-xs text-slate-500"
+                      className="py-8 text-center text-xs text-slate-500 dark:text-slate-400"
                     >
                       No robots match the current view.
                     </td>
@@ -137,32 +139,32 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                     return (
                       <tr
                         key={robot.robotId}
-                        className="hover:bg-slate-50/70 transition-colors"
+                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                       >
                         <td className="py-3 px-4">
-                          <div className="font-mono text-xs font-semibold text-slate-900">
+                          <div className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
                             {robot.robotId}
                           </div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             {robot.type} · {getBatteryRate(robot.type).toFixed(2)}%/m
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-slate-800">
+                        <td className="py-3 px-4 font-mono text-xs text-slate-800 dark:text-slate-200">
                           {robot.locationId}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-700">
+                        <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300">
                           {robot.maxCapacity.toFixed(1)} kg
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2">
-                            <div className="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div className="w-20 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
                                   lowBatt
                                     ? 'bg-red-500'
                                     : robot.battery < 45
                                       ? 'bg-amber-500'
-                                      : 'bg-emerald-600'
+                                      : 'bg-emerald-600 dark:bg-emerald-500'
                                 }`}
                                 style={{
                                   width: `${Math.min(100, Math.max(0, robot.battery))}%`,
@@ -171,14 +173,16 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                             </div>
                             <span
                               className={`font-mono text-xs tabular-nums font-medium ${
-                                lowBatt ? 'text-red-700' : 'text-slate-800'
+                                lowBatt
+                                  ? 'text-red-700 dark:text-red-400'
+                                  : 'text-slate-800 dark:text-slate-200'
                               }`}
                             >
                               {robot.battery.toFixed(1)}%
                             </span>
                           </div>
                           {lowBatt && (
-                            <div className="text-[11px] text-red-700 font-medium mt-0.5">
+                            <div className="text-[11px] text-red-700 dark:text-red-400 font-medium mt-0.5">
                               Needs charging
                             </div>
                           )}
@@ -188,7 +192,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                             {robot.status.replace(/_/g, ' ')}
                           </div>
                           {robot.assignedTask && (
-                            <div className="font-mono text-slate-600 mt-0.5">
+                            <div className="font-mono text-slate-600 dark:text-slate-400 mt-0.5">
                               Order {robot.assignedTask}
                             </div>
                           )}
@@ -207,7 +211,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                                 }))
                               }
                               aria-label={`Battery for ${robot.robotId}`}
-                              className="w-16 h-7 px-2 text-xs font-mono tabular-nums border border-slate-300 rounded"
+                              className="w-16 h-7 px-2 text-xs font-mono tabular-nums bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md"
                             />
                             <button
                               type="button"
@@ -219,7 +223,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                                   )
                                 )
                               }
-                              className="px-2 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded cursor-pointer whitespace-nowrap"
+                              className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-md cursor-pointer whitespace-nowrap"
                             >
                               Set %
                             </button>
@@ -230,7 +234,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                                   engine.toggleRobotMaintenance(robot.robotId)
                                 )
                               }
-                              className="px-2.5 py-1 text-xs font-medium text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
+                              className="px-2.5 py-1 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap"
                             >
                               {robot.status === 'UNAVAILABLE'
                                 ? 'End Maintenance'
@@ -250,17 +254,17 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
         {/* Register Robot Form */}
         <form
           onSubmit={handleRegister}
-          className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+          className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
         >
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
             Register New Robot
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Capacity is validated strictly against class specifications.
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Robot ID
               </label>
               <input
@@ -268,17 +272,17 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                 required
                 value={robotId}
                 onChange={(e) => setRobotId(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Class
               </label>
               <select
                 value={robotType}
                 onChange={(e) => handleTypeChange(e.target.value as RobotType)}
-                className="w-full h-9 px-2 text-xs bg-white border border-slate-300 rounded-md"
+                className={FIELD_CLASS}
               >
                 <option value="PICKER">PICKER (&le;15 kg)</option>
                 <option value="CARRIER">CARRIER (15–30 kg)</option>
@@ -288,13 +292,13 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
               Starting Location
             </label>
             <select
               value={locationId}
               onChange={(e) => setLocationId(e.target.value)}
-              className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+              className={`${FIELD_CLASS} font-mono`}
             >
               {snapshot.locations.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -306,7 +310,7 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Battery (0–100%)
               </label>
               <input
@@ -317,11 +321,11 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                 required
                 value={battery}
                 onChange={(e) => setBattery(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono tabular-nums`}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Capacity (kg)
               </label>
               <input
@@ -332,14 +336,14 @@ export const RobotsPanel: React.FC<RobotsPanelProps> = ({
                 required
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono tabular-nums`}
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+            className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
           >
             Register Robot
           </button>

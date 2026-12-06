@@ -12,6 +12,9 @@ interface InventoryPanelProps {
   onAction: (feedback: ActionFeedback) => void;
 }
 
+const FIELD_CLASS =
+  'w-full h-9 px-2.5 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600';
+
 export const InventoryPanel: React.FC<InventoryPanelProps> = ({
   snapshot,
   engine,
@@ -23,16 +26,13 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
     snapshot.products[0]?.productId ?? null
   );
 
-  // Quantity inline edits
   const [qtyEdits, setQtyEdits] = useState<Record<string, string>>({});
 
-  // Insert product form
   const [newProdId, setNewProdId] = useState('');
   const [newProdName, setNewProdName] = useState('');
   const [newProdWeight, setNewProdWeight] = useState('0.50');
   const [newProdReorder, setNewProdReorder] = useState('20');
 
-  // Add rack entry form
   const [entryProdId, setEntryProdId] = useState(
     snapshot.products[0]?.productId ?? 'DAIRY01'
   );
@@ -41,7 +41,6 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
   );
   const [entryQty, setEntryQty] = useState('40');
 
-  // Allocation simulator
   const [allocProdId, setAllocProdId] = useState(
     snapshot.products[0]?.productId ?? 'DAIRY01'
   );
@@ -117,13 +116,13 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* AVL Catalog Table */}
-        <div className="xl:col-span-2 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="xl:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="p-4 sm:px-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 AVL Product Inventory
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 {snapshot.products.length} products sorted in-order · AVL tree height{' '}
                 {engine.getAvlHeight()}
               </p>
@@ -134,18 +133,18 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 placeholder="Search ID or name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-8 px-3 text-xs border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 w-44"
+                className="h-8 px-3 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 w-44"
               />
-              <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-md">
+              <div className="flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-lg">
                 {(['all', 'low', 'reserved'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setFilterMode(mode)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       filterMode === mode
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     {mode === 'all'
@@ -162,7 +161,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs font-medium text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 px-4">Product</th>
                   <th className="py-2.5 px-4 text-right">Weight</th>
                   <th className="py-2.5 px-4 text-right">Total</th>
@@ -172,12 +171,12 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
                 {filteredProducts.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
-                      className="py-8 text-center text-xs text-slate-500"
+                      className="py-8 text-center text-xs text-slate-500 dark:text-slate-400"
                     >
                       No products match the current filter.
                     </td>
@@ -196,38 +195,40 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                     return (
                       <React.Fragment key={product.productId}>
                         <tr
-                          className={`hover:bg-slate-50/80 transition-colors ${
-                            isExpanded ? 'bg-slate-50/70' : ''
+                          className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors ${
+                            isExpanded ? 'bg-slate-50/70 dark:bg-slate-800/30' : ''
                           }`}
                         >
                           <td className="py-2.5 px-4">
-                            <div className="font-mono text-xs font-semibold text-slate-900">
+                            <div className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
                               {product.productId}
                             </div>
-                            <div className="text-xs text-slate-600">
+                            <div className="text-xs text-slate-600 dark:text-slate-400">
                               {product.productName}
                             </div>
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-slate-700">
+                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-slate-700 dark:text-slate-300">
                             {product.unitWeight.toFixed(2)} kg
                           </td>
                           <td
                             className={`py-2.5 px-4 text-right font-mono text-xs tabular-nums font-medium ${
-                              isLow ? 'text-amber-700' : 'text-slate-900'
+                              isLow
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-slate-900 dark:text-slate-100'
                             }`}
                           >
                             {total}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-blue-700">
+                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-blue-700 dark:text-blue-400">
                             {reserved}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums font-semibold text-emerald-700">
+                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                             {avail}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-slate-500">
+                          <td className="py-2.5 px-4 text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                             {product.reorderLevel}
                             {isLow && (
-                              <span className="ml-1.5 text-amber-700 font-sans font-medium">
+                              <span className="ml-1.5 text-amber-700 dark:text-amber-400 font-sans font-medium">
                                 Low
                               </span>
                             )}
@@ -241,7 +242,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                     isExpanded ? null : product.productId
                                   )
                                 }
-                                className="text-blue-700 hover:underline cursor-pointer whitespace-nowrap"
+                                className="text-blue-700 dark:text-blue-400 hover:underline cursor-pointer whitespace-nowrap"
                               >
                                 {isExpanded
                                   ? 'Hide Racks'
@@ -252,7 +253,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                 onClick={() =>
                                   onAction(engine.deleteProduct(product.productId))
                                 }
-                                className="text-red-600 hover:underline cursor-pointer"
+                                className="text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                               >
                                 Delete
                               </button>
@@ -261,18 +262,18 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                         </tr>
 
                         {isExpanded && (
-                          <tr className="bg-slate-50/50">
+                          <tr className="bg-slate-50/50 dark:bg-slate-900/40">
                             <td colSpan={7} className="px-4 py-3">
                               {product.racks.length === 0 ? (
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
                                   No rack entries yet. Add stock using the form on the right.
                                 </p>
                               ) : (
                                 <div className="space-y-2">
-                                  <div className="text-xs font-medium text-slate-600">
+                                  <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
                                     Rack Breakdown for {product.productId} (quantity edits are undoable)
                                   </div>
-                                  <div className="divide-y divide-slate-200 border border-slate-200 bg-white rounded-md">
+                                  <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] rounded-lg">
                                     {product.racks.map((rack) => {
                                       const editKey = `${product.productId}::${rack.rackId}`;
                                       const inputVal =
@@ -282,19 +283,19 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                           key={rack.rackId}
                                           className="px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-xs"
                                         >
-                                          <div className="flex items-center gap-3">
-                                            <span className="font-mono font-semibold text-slate-900">
+                                          <div className="flex flex-wrap items-center gap-3">
+                                            <span className="font-mono font-semibold text-slate-900 dark:text-white">
                                               {rack.rackId}
                                             </span>
-                                            <span className="text-slate-500">
+                                            <span className="text-slate-500 dark:text-slate-400">
                                               Location {rackLocMap.get(rack.rackId) ?? '—'}
                                             </span>
-                                            <span className="text-slate-500 tabular-nums">
+                                            <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                                               Reserved: {rack.reservedQty} · Avail:{' '}
                                               {rack.totalQty - rack.reservedQty}
                                             </span>
                                             {rack.reservations.length > 0 && (
-                                              <span className="text-blue-700 font-mono">
+                                              <span className="text-blue-700 dark:text-blue-400 font-mono">
                                                 [
                                                 {rack.reservations
                                                   .map((r) => `${r.orderId}:${r.quantity}`)
@@ -314,7 +315,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                                   [editKey]: e.target.value,
                                                 }))
                                               }
-                                              className="w-20 h-7 px-2 font-mono tabular-nums border border-slate-300 rounded text-xs"
+                                              className="w-20 h-7 px-2 font-mono tabular-nums bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-md text-xs"
                                             />
                                             <button
                                               type="button"
@@ -325,7 +326,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                                   rack.totalQty
                                                 )
                                               }
-                                              className="px-2.5 py-1 bg-slate-900 text-white rounded text-xs font-medium hover:bg-slate-800 cursor-pointer"
+                                              className="px-2.5 py-1 bg-slate-900 dark:bg-blue-600 text-white rounded-md text-xs font-medium hover:bg-slate-800 dark:hover:bg-blue-500 cursor-pointer"
                                             >
                                               Save Qty
                                             </button>
@@ -341,7 +342,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                                                       )
                                                     )
                                                   }
-                                                  className="text-red-600 hover:underline font-medium cursor-pointer"
+                                                  className="text-red-600 dark:text-red-400 hover:underline font-medium cursor-pointer"
                                                 >
                                                   Remove
                                                 </button>
@@ -367,26 +368,25 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
 
         {/* Right Forms */}
         <div className="space-y-6">
-          {/* Smart Allocation Simulator */}
           <form
             onSubmit={handleTestAllocation}
-            className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+            className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Smart Stock Allocation Tester
             </h3>
-            <p className="text-xs text-slate-500">
-              Prefers single reachable rack supplying all units, then shortest distance, higher stock, smaller rack ID.
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Prefers a single reachable rack supplying all units, then shortest distance, higher stock, smaller rack ID.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Product
                 </label>
                 <select
                   value={allocProdId}
                   onChange={(e) => setAllocProdId(e.target.value)}
-                  className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 >
                   {snapshot.products.map((p) => (
                     <option key={p.productId} value={p.productId}>
@@ -396,7 +396,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Quantity
                 </label>
                 <input
@@ -405,18 +405,18 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                   required
                   value={allocQty}
                   onChange={(e) => setAllocQty(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono tabular-nums`}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Robot Reference Location
               </label>
               <select
                 value={allocRefLoc}
                 onChange={(e) => setAllocRefLoc(e.target.value)}
-                className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono`}
               >
                 {snapshot.locations.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -427,15 +427,17 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
             </div>
             <button
               type="submit"
-              className="w-full py-2 px-4 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors cursor-pointer"
+              className="w-full py-2 px-4 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
             >
               Simulate Allocation
             </button>
             {allocResult && (
-              <div className="pt-3 border-t border-slate-200 text-xs space-y-1.5">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-600">Allocated Total</span>
-                  <span className="font-mono font-semibold tabular-nums text-slate-900">
+                  <span className="text-slate-600 dark:text-slate-400">
+                    Allocated Total
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
                     {allocResult.totalAllocated} units
                     {allocResult.shortage ? ' (Shortage)' : ''}
                   </span>
@@ -443,7 +445,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 {allocResult.lines.map((line) => (
                   <div
                     key={line.rackId}
-                    className="flex items-center justify-between font-mono bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200"
+                    className="flex items-center justify-between font-mono bg-slate-50 dark:bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
                   >
                     <span>
                       {line.rackId} ({rackLocMap.get(line.rackId)})
@@ -457,23 +459,22 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
             )}
           </form>
 
-          {/* Add Rack Entry */}
           <form
             onSubmit={handleAddRackEntry}
-            className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+            className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Add Rack Stock Entry
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Product
                 </label>
                 <select
                   value={entryProdId}
                   onChange={(e) => setEntryProdId(e.target.value)}
-                  className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 >
                   {snapshot.products.map((p) => (
                     <option key={p.productId} value={p.productId}>
@@ -483,13 +484,13 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Rack
                 </label>
                 <select
                   value={entryRackId}
                   onChange={(e) => setEntryRackId(e.target.value)}
-                  className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 >
                   {snapshot.racks.map((r) => (
                     <option key={r.rackId} value={r.rackId}>
@@ -500,7 +501,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Initial Quantity
               </label>
               <input
@@ -509,28 +510,27 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 required
                 value={entryQty}
                 onChange={(e) => setEntryQty(e.target.value)}
-                className="w-full h-9 px-3 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono tabular-nums`}
               />
             </div>
             <button
               type="submit"
-              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
             >
               Assign Stock to Rack
             </button>
           </form>
 
-          {/* Insert Product */}
           <form
             onSubmit={handleInsertProduct}
-            className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+            className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Insert New Product (AVL)
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Product ID
                 </label>
                 <input
@@ -539,11 +539,11 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                   placeholder="e.g. OLPER01"
                   value={newProdId}
                   onChange={(e) => setNewProdId(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Unit Weight (kg)
                 </label>
                 <input
@@ -553,12 +553,12 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                   required
                   value={newProdWeight}
                   onChange={(e) => setNewProdWeight(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono tabular-nums`}
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Product Name
               </label>
               <input
@@ -567,11 +567,11 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 placeholder="e.g. Olpers Milk 1L"
                 value={newProdName}
                 onChange={(e) => setNewProdName(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs border border-slate-300 rounded-md"
+                className={FIELD_CLASS}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Reorder Threshold
               </label>
               <input
@@ -580,12 +580,12 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({
                 required
                 value={newProdReorder}
                 onChange={(e) => setNewProdReorder(e.target.value)}
-                className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                className={`${FIELD_CLASS} font-mono tabular-nums`}
               />
             </div>
             <button
               type="submit"
-              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
             >
               Insert Product
             </button>

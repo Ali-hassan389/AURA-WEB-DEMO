@@ -14,13 +14,16 @@ interface OrdersPanelProps {
 }
 
 const STATUS_TEXT_COLOR: Record<OrderStatus, string> = {
-  PENDING: 'text-amber-700',
-  RESERVED: 'text-indigo-700',
-  ASSIGNED: 'text-blue-700',
-  PARTIALLY_FULFILLED: 'text-sky-700',
-  COMPLETED: 'text-emerald-700',
-  CANCELLED: 'text-slate-500',
+  PENDING: 'text-amber-700 dark:text-amber-400',
+  RESERVED: 'text-indigo-700 dark:text-indigo-400',
+  ASSIGNED: 'text-blue-700 dark:text-blue-400',
+  PARTIALLY_FULFILLED: 'text-sky-700 dark:text-sky-400',
+  COMPLETED: 'text-emerald-700 dark:text-emerald-400',
+  CANCELLED: 'text-slate-500 dark:text-slate-400',
 };
+
+const FIELD_CLASS =
+  'w-full h-9 px-2.5 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600';
 
 export const OrdersPanel: React.FC<OrdersPanelProps> = ({
   snapshot,
@@ -30,7 +33,6 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
 }) => {
   const [statusFilter, setStatusFilter] = useState<'ALL' | OrderStatus>('ALL');
 
-  // Create order form
   const [orderId, setOrderId] = useState('ORD005');
   const [customerId, setCustomerId] = useState('ZAIN_LAHORE');
   const [draftItems, setDraftItems] = useState<
@@ -42,7 +44,6 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
     },
   ]);
 
-  // Add item to existing pending order
   const pendingOrders = snapshot.orders.filter((o) => o.status === 'PENDING');
   const [targetOrderId, setTargetOrderId] = useState(
     pendingOrders[0]?.orderId ?? ''
@@ -69,9 +70,10 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
 
   const handleAddItemToExisting = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetOrderId) return;
+    const resolvedId = targetOrderId || pendingOrders[0]?.orderId;
+    if (!resolvedId) return;
     const res = engine.addItemToOrder(
-      targetOrderId,
+      resolvedId,
       addProdId,
       Number.parseInt(addQty, 10)
     );
@@ -81,20 +83,20 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* FIFO Pending Queue Strip */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5">
+      <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               FIFO Pending Order Queue
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Orders are processed front-to-back during planning. Cancelled assignments re-enter at the front.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onAction(engine.enqueuePendingOrders())}
-            className="px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Enqueue Unqueued Pending
           </button>
@@ -102,7 +104,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
 
         <div className="mt-4">
           {snapshot.pendingQueueIds.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Pending queue is empty. Create a new order below to queue work.
             </p>
           ) : (
@@ -112,23 +114,23 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                 return (
                   <div
                     key={id}
-                    className="flex items-center gap-2 border border-slate-200 bg-slate-50 rounded-md px-3 py-2 text-xs"
+                    className="flex items-center gap-2 border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/70 rounded-lg px-3 py-2 text-xs"
                   >
-                    <span className="font-mono text-slate-400 tabular-nums">
+                    <span className="font-mono text-slate-400 dark:text-slate-500 tabular-nums">
                       #{idx + 1}
                     </span>
-                    <span className="font-mono font-semibold text-slate-900">
+                    <span className="font-mono font-semibold text-slate-900 dark:text-white">
                       {id}
                     </span>
                     {ord && (
-                      <span className="text-slate-500">
+                      <span className="text-slate-500 dark:text-slate-400">
                         · {ord.customerId} ({ord.items.length} items)
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => onPlanOrder(id)}
-                      className="ml-1 text-blue-700 font-medium hover:underline cursor-pointer"
+                      className="ml-1 text-blue-700 dark:text-blue-400 font-medium hover:underline cursor-pointer"
                     >
                       Plan
                     </button>
@@ -142,12 +144,12 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* Permanent Order History Table */}
-        <div className="xl:col-span-2 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-slate-900">
+        <div className="xl:col-span-2 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="p-4 sm:px-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Permanent Order Records ({filteredOrders.length})
             </h3>
-            <div className="flex flex-wrap items-center gap-1 p-0.5 bg-slate-100 rounded-md">
+            <div className="flex flex-wrap items-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-lg">
               {(
                 [
                   'ALL',
@@ -162,10 +164,10 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`px-2 py-1 text-xs font-medium rounded transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-2 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     statusFilter === st
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   {st === 'ALL'
@@ -178,24 +180,24 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {filteredOrders.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500">
+              <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
                 No orders with status {statusFilter}.
               </div>
             ) : (
               filteredOrders.map((order) => (
-                <div key={order.orderId} className="p-4 space-y-2.5">
+                <div key={order.orderId} className="p-4 sm:px-5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono text-sm font-semibold text-slate-900">
+                      <span className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
                         {order.orderId}
                       </span>
-                      <span className="text-slate-400">·</span>
-                      <span className="text-slate-700 font-medium">
+                      <span className="text-slate-400 dark:text-slate-600">·</span>
+                      <span className="text-slate-700 dark:text-slate-300 font-medium">
                         {order.customerId}
                       </span>
-                      <span className="text-slate-400">·</span>
+                      <span className="text-slate-400 dark:text-slate-600">·</span>
                       <span
                         className={`font-semibold ${STATUS_TEXT_COLOR[order.status]}`}
                       >
@@ -203,16 +205,18 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                       </span>
                       {order.assignedRobotId && (
                         <>
-                          <span className="text-slate-400">·</span>
-                          <span className="font-mono text-slate-700">
+                          <span className="text-slate-400 dark:text-slate-600">·</span>
+                          <span className="font-mono text-slate-700 dark:text-slate-300">
                             Robot {order.assignedRobotId}
                           </span>
                         </>
                       )}
                       {order.inQueue && (
                         <>
-                          <span className="text-slate-400">·</span>
-                          <span className="text-slate-500">Queued</span>
+                          <span className="text-slate-400 dark:text-slate-600">·</span>
+                          <span className="text-slate-500 dark:text-slate-400">
+                            Queued
+                          </span>
                         </>
                       )}
                     </div>
@@ -222,7 +226,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => onPlanOrder(order.orderId)}
-                          className="text-blue-700 hover:underline cursor-pointer"
+                          className="text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
                         >
                           Plan Order
                         </button>
@@ -233,7 +237,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => onAction(engine.cancelOrder(order.orderId))}
-                          className="text-red-600 hover:underline cursor-pointer"
+                          className="text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                         >
                           Cancel Order
                         </button>
@@ -250,12 +254,12 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                       return (
                         <div
                           key={item.productId}
-                          className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded px-3 py-1.5 text-xs"
+                          className="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs"
                         >
-                          <span className="font-mono font-medium text-slate-800">
+                          <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
                             {item.productId}
                           </span>
-                          <span className="font-mono tabular-nums text-slate-600">
+                          <span className="font-mono tabular-nums text-slate-600 dark:text-slate-400">
                             {item.deliveredQty} / {item.quantity} ({pct}%)
                           </span>
                         </div>
@@ -272,14 +276,14 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
         <div className="space-y-6">
           <form
             onSubmit={handleCreateOrder}
-            className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+            className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Create Customer Order
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Order ID
                 </label>
                 <input
@@ -287,11 +291,11 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                   required
                   value={orderId}
                   onChange={(e) => setOrderId(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Customer ID
                 </label>
                 <input
@@ -299,14 +303,14 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                   required
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
-                  className="w-full h-9 px-2.5 text-xs font-mono border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 />
               </div>
             </div>
 
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-700">
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Order Items
                 </span>
                 <button
@@ -320,7 +324,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                       },
                     ])
                   }
-                  className="text-xs text-blue-700 font-medium hover:underline cursor-pointer"
+                  className="text-xs text-blue-700 dark:text-blue-400 font-medium hover:underline cursor-pointer"
                 >
                   + Add Line
                 </button>
@@ -338,7 +342,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                         )
                       )
                     }
-                    className="flex-1 h-8 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                    className="flex-1 h-8 px-2 text-xs font-mono bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg"
                   >
                     {snapshot.products.map((p) => (
                       <option key={p.productId} value={p.productId}>
@@ -362,7 +366,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                         )
                       )
                     }
-                    className="w-20 h-8 px-2 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                    className="w-20 h-8 px-2 text-xs font-mono tabular-nums bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-lg"
                   />
                   {draftItems.length > 1 && (
                     <button
@@ -370,7 +374,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                       onClick={() =>
                         setDraftItems((prev) => prev.filter((_, idx) => idx !== i))
                       }
-                      className="text-xs text-red-600 hover:underline cursor-pointer"
+                      className="text-xs text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                     >
                       Remove
                     </button>
@@ -381,7 +385,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
 
             <button
               type="submit"
-              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+              className="w-full py-2 px-4 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
             >
               Create &amp; Enqueue Order
             </button>
@@ -390,19 +394,19 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
           {pendingOrders.length > 0 && (
             <form
               onSubmit={handleAddItemToExisting}
-              className="bg-white border border-slate-200 rounded-lg p-5 space-y-3"
+              className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3"
             >
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Add Item to Pending Order
               </h3>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Pending Order
                 </label>
                 <select
                   value={targetOrderId || pendingOrders[0].orderId}
                   onChange={(e) => setTargetOrderId(e.target.value)}
-                  className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                  className={`${FIELD_CLASS} font-mono`}
                 >
                   {pendingOrders.map((o) => (
                     <option key={o.orderId} value={o.orderId}>
@@ -413,13 +417,13 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Product
                   </label>
                   <select
                     value={addProdId}
                     onChange={(e) => setAddProdId(e.target.value)}
-                    className="w-full h-9 px-2 text-xs font-mono bg-white border border-slate-300 rounded-md"
+                    className={`${FIELD_CLASS} font-mono`}
                   >
                     {snapshot.products.map((p) => (
                       <option key={p.productId} value={p.productId}>
@@ -429,7 +433,7 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Qty
                   </label>
                   <input
@@ -438,13 +442,13 @@ export const OrdersPanel: React.FC<OrdersPanelProps> = ({
                     required
                     value={addQty}
                     onChange={(e) => setAddQty(e.target.value)}
-                    className="w-full h-9 px-2.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md"
+                    className={`${FIELD_CLASS} font-mono tabular-nums`}
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full py-2 px-4 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer"
+                className="w-full py-2 px-4 text-xs font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
               >
                 Add Item Line
               </button>
