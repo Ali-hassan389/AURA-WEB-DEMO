@@ -1,0 +1,5 @@
+{
+  "name": "AURA — Warehouse Robotics Simulator",
+  "description": "Autonomous Universal Robotic Architecture: interactive warehouse layout graph, AVL inventory, order fulfillment, robot fleet planning, trip execution, charging queues, and undo history.",
+  "requestFramePermissions": []
+}
